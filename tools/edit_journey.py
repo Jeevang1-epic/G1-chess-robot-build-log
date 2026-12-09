@@ -100,11 +100,12 @@ SEGMENTS = [
          main="The SO-101, a later run: this pick and place went through.",
          sub="Computed IK, and a policy learned from about 165 teleop episodes. Better than before, not reliable enough for a full game yet."),
     dict(kind="title", dur=4.0, kicker="Next", size=72,
-         title="A camera-free CoreXY smart chessboard",
-         lines=["Light, reach and loose cables caused most of the failures above. The next build removes the camera and the arms."]),
+         title="No cameras. No arms above the board.",
+         lines=["Light, reach and loose cables caused most of the failures above. The next build removes both the camera and the overhead arms."]),
     dict(kind="title", dur=3.0, kicker="Code, calibration files and logs",
          title="Puttala Jeevan Kumar",
-         lines=["github.com/Jeevang1-epic/chess-robot"]),
+         lines=["github.com/Jeevang1-epic/chess-robot-dobot",
+                "jeevang1-epic.github.io/G1-chess-robot-build-log"]),
 ]
 
 

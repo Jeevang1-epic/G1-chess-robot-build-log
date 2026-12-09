@@ -73,31 +73,46 @@
       if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause();
     });
     sync();
+    if (!video.paused) requestAnimationFrame(tick);
   }
 
   function initWipe(el) {
-    var input = el.querySelector("input"), dragging = false;
+    var input = el.querySelector("input"), dragging = false, activeId = null;
     function set(pct) {
       pct = Math.max(0, Math.min(100, pct));
+      var rounded = Math.round(pct);
       el.style.setProperty("--pos", pct + "%");
-      input.value = String(Math.round(pct));
+      input.value = String(rounded);
+      input.setAttribute("aria-valuetext", rounded + "% simulation, " + (100 - rounded) + "% real");
     }
-    function fromEvent(e) {
+    function fromClientX(clientX) {
       var r = el.getBoundingClientRect();
-      set(((e.clientX - r.left) / r.width) * 100);
+      if (!r.width) return;
+      set(((clientX - r.left) / r.width) * 100);
     }
     el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       dragging = true;
-      el.setPointerCapture(e.pointerId);
-      fromEvent(e);
+      activeId = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      fromClientX(e.clientX);
       input.focus({ preventScroll: true });
-      e.preventDefault();
+      if (e.pointerType !== "touch") e.preventDefault();
     });
-    el.addEventListener("pointermove", function (e) { if (dragging) fromEvent(e); });
+    el.addEventListener("pointermove", function (e) {
+      if (!dragging || (activeId !== null && e.pointerId !== activeId)) return;
+      fromClientX(e.clientX);
+    });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
-      el.addEventListener(t, function () { dragging = false; });
+      el.addEventListener(t, function (e) {
+        if (activeId === null || e.pointerId === activeId) {
+          dragging = false;
+          activeId = null;
+        }
+      });
     });
     input.addEventListener("input", function () { set(Number(input.value)); });
+    input.addEventListener("change", function () { set(Number(input.value)); });
     set(Number(input.value));
   }
 
@@ -337,36 +352,121 @@
   }
 
   function initGallery(el) {
-    var track = el.querySelector(".slides"), count = el.querySelector(".gcount");
-    var n = track.children.length, cur = 0, timer = null;
+    var track = el.querySelector(".slides"), count = el.querySelector(".gcount"), dotsWrap = el.querySelector(".gdots");
+    var n = track.children.length, cur = 0, scrollTick = null;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function go(i) {
-      cur = (i + n) % n;
-      track.scrollTo({ left: cur * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
-      count.textContent = (cur + 1) + " / " + n;
+    var dots = [];
+    if (dotsWrap) {
+      for (var d = 0; d < n; d++) {
+        (function (idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-label", "Step " + (idx + 1) + " of " + n);
+          b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+          b.addEventListener("click", function () { go(idx); });
+          dotsWrap.appendChild(b);
+          dots.push(b);
+        })(d);
+      }
     }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } el.dataset.done = "1"; }
+    function syncUi() {
+      count.textContent = (cur + 1) + " / " + n;
+      dots.forEach(function (b, idx) { b.setAttribute("aria-selected", idx === cur ? "true" : "false"); });
+    }
+    function go(i, instant) {
+      cur = (i + n) % n;
+      var target = track.children[cur];
+      track.scrollTo({ left: target ? target.offsetLeft : cur * track.clientWidth, behavior: (instant || reduce) ? "auto" : "smooth" });
+      syncUi();
+    }
     el.querySelectorAll("[data-g]").forEach(function (b) {
-      b.addEventListener("click", function () { stop(); go(cur + Number(b.getAttribute("data-g"))); });
+      b.addEventListener("click", function () { go(cur + Number(b.getAttribute("data-g"))); });
     });
     track.addEventListener("scroll", function () {
-      var i = Math.round(track.scrollLeft / track.clientWidth);
-      if (i !== cur && i >= 0 && i < n) { cur = i; count.textContent = (cur + 1) + " / " + n; }
+      if (scrollTick) return;
+      scrollTick = requestAnimationFrame(function () {
+        scrollTick = null;
+        if (!track.clientWidth) return;
+        var i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== cur && i >= 0 && i < n) { cur = i; syncUi(); }
+      });
+    }, { passive: true });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
+      else if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
+      else if (e.key === "Home") { go(0); e.preventDefault(); }
+      else if (e.key === "End") { go(n - 1); e.preventDefault(); }
     });
-    track.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { stop(); go(cur + 1); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { stop(); go(cur - 1); e.preventDefault(); }
+    window.addEventListener("resize", function () {
+      track.scrollLeft = cur * track.clientWidth;
     });
-    ["pointerdown", "focusin", "mouseenter"].forEach(function (ev) { el.addEventListener(ev, stop); });
-    if (!reduce && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting && !timer && !el.dataset.done) timer = setInterval(function () { go(cur + 1); }, 5000);
-        if (!es[0].isIntersecting && timer) { clearInterval(timer); timer = null; }
-      }, { threshold: 0.6 }).observe(el);
-    }
+    syncUi();
   }
 
-  document.querySelectorAll("figure[data-video]").forEach(initVideo);
+  function initDecoder(el) {
+    var boardEl = el.querySelector(".dec-board"), panelEl = el.querySelector(".dec-panel");
+    var btns = el.querySelectorAll(".seg button");
+    var files = "abcdefgh";
+    var scenarios = [
+      {
+        title: "Opening move: 1. e2 → e4",
+        obs: "e2: empty (p=0.99) · e4: white (p=0.99) · 62 other squares unchanged",
+        pieces: { a1:"w",b1:"w",c1:"w",d1:"w",e1:"w",f1:"w",g1:"w",h1:"w", a2:"w",b2:"w",c2:"w",d2:"w",f2:"w",g2:"w",h2:"w", e4:"w", a7:"b",b7:"b",c7:"b",d7:"b",e7:"b",f7:"b",g7:"b",h7:"b", a8:"b",b8:"b",c8:"b",d8:"b",e8:"b",f8:"b",g8:"b",h8:"b" },
+        changed: ["e2", "e4"],
+        cands: [["1. e2→e4 (Pawn)", "−0.04", true], ["1. e2→e3", "−9.20", false], ["no move", "−9.22", false]],
+        note: "Only the e2 pawn can legally vacate e2 and occupy e4. Identical flat tops do not matter."
+      },
+      {
+        title: "Capture: Qxf6 (black replaced by white)",
+        obs: "d4: empty (p=0.99) · f6: white (p=0.99, was black) · 62 unchanged",
+        pieces: { e1:"w",a1:"w",h1:"w",f6:"w",a2:"w",b2:"w",c2:"w",g2:"w",h2:"w", e8:"b",a8:"b",h8:"b",a7:"b",b7:"b",g7:"b",h7:"b" },
+        changed: ["d4", "f6"],
+        cands: [["Qxf6 (capture)", "−0.05", true], ["Qe5", "−9.18", false], ["no move", "−9.24", false]],
+        note: "Occupancy flips from black to white on f6 while d4 becomes empty—a unique signature among legal moves."
+      },
+      {
+        title: "Kingside castling: O-O (4 squares change)",
+        obs: "e1, h1: empty (0.99) · f1, g1: white (0.99)",
+        pieces: { a1:"w",f1:"w",g1:"w",a2:"w",b2:"w",c2:"w",f2:"w",g2:"w",h2:"w", e8:"b",a8:"b",h8:"b",a7:"b",b7:"b",g7:"b",h7:"b" },
+        changed: ["e1", "f1", "g1", "h1"],
+        cands: [["O-O (castling)", "−0.08", true], ["Kf1", "−13.8", false], ["Rg1", "−13.9", false]],
+        note: "Simultaneous 4-square occupancy transition beats every single-piece move by more than 13 log-likelihood."
+      },
+      {
+        title: "En passant: exd6 (3 squares change)",
+        obs: "e5, d5: empty (0.99) · d6: white (0.99)",
+        pieces: { e1:"w",d6:"w",a2:"w",b2:"w",g2:"w",h2:"w", e8:"b",a7:"b",b7:"b",g7:"b",h7:"b" },
+        changed: ["e5", "d5", "d6"],
+        cands: [["exd6 (en passant)", "−0.06", true], ["e5→e6", "−13.7", false], ["no move", "−13.9", false]],
+        note: "Removing the adjacent pawn on d5 while landing on d6 uniquely identifies en passant over any quiet push."
+      }
+    ];
+    function render(idx) {
+      var s = scenarios[idx];
+      btns.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === idx)); });
+      var grid = '<div class="dec-grid">';
+      for (var r = 8; r >= 1; r--) {
+        for (var f = 0; f < 8; f++) {
+          var sq = files[f] + r;
+          var dark = (f + r) % 2 === 0;
+          var chg = s.changed.indexOf(sq) >= 0;
+          var tok = s.pieces[sq] ? '<span class="tok ' + s.pieces[sq] + '"></span>' : "";
+          grid += '<div class="dec-sq ' + (dark ? "d" : "l") + (chg ? " chg" : "") + '" title="' + sq + '">' + tok + (chg ? '<span class="lbl">' + sq + "</span>" : "") + "</div>";
+        }
+      }
+      grid += "</div>";
+      boardEl.innerHTML = grid;
+      var rows = s.cands.map(function (c) {
+        return '<tr' + (c[2] ? ' class="win"' : "") + "><td>" + c[0] + '</td><td class="sc">' + c[1] + (c[2] ? " (ok)" : "") + "</td></tr>";
+      }).join("");
+      panelEl.innerHTML = '<p class="dec-h">' + s.title + '</p><div class="dec-obs">' + s.obs + '</div><table class="dec-rows"><tbody>' + rows + '</tbody></table><p class="dec-note">' + s.note + "</p>";
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { render(Number(b.getAttribute("data-sc"))); }); });
+    render(0);
+  }
+
+  document.querySelectorAll("[data-video]").forEach(initVideo);
   document.querySelectorAll(".wipe").forEach(initWipe);
   document.querySelectorAll(".seg[data-target]").forEach(initFormat);
   document.querySelectorAll(".chart.commits").forEach(initCommits);
@@ -374,5 +474,6 @@
   document.querySelectorAll(".plan").forEach(initPlan);
   document.querySelectorAll(".tries").forEach(initTries);
   document.querySelectorAll("[data-gallery]").forEach(initGallery);
+  document.querySelectorAll("[data-decoder]").forEach(initDecoder);
   initToc();
 })();

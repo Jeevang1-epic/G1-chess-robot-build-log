@@ -9,15 +9,16 @@
 <meta property="og:title" content="Two Dobots, one camera: a chess robot that plays a full game">
 <meta property="og:type" content="article">
 <meta property="og:image" content="media/journey_poster.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231b1b1a'/%3E%3Crect x='5' y='5' width='11' height='11' fill='%23fff'/%3E%3Crect x='16' y='16' width='11' height='11' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/newsreader-light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
-<div class="top">
-  <a href="#summary">Puttala Jeevan Kumar</a>
-  <span class="r"><span class="wide-only">Engineering notes</span><a href="https://github.com/Jeevang1-epic/chess-robot">Code</a></span>
+<div class="top" id="top">
+  <a href="#top">Puttala Jeevan Kumar</a>
+  <span class="r"><span class="wide-only">Engineering notes</span><a href="https://github.com/Jeevang1-epic/chess-robot-dobot">Code</a></span>
 </div>
 
 <div class="layout">
@@ -33,7 +34,7 @@
     <a href="#modes"><span class="n">7</span>Four ways to play</a>
     <a href="#so101"><span class="n">8</span>The SO-101</a>
     <a href="#next"><span class="n">9</span>What comes next</a>
-    <a href="#video"><span class="n">10</span>The 90-second version</a>
+    <a href="#video"><span class="n">10</span>The 74-second overview</a>
     <a href="#refs">Notes and references</a>
   </nav>
 </aside>
@@ -42,12 +43,12 @@
 <p class="crumb">Projects<span>/</span>Dobot chess robot</p>
 <h1>Two Dobots, one camera: a chess robot that plays a full game</h1>
 <dl class="meta">
-  <dt>Built</dt><dd>10–30 November 2026, 21 days, alone</dd>
+  <dt>Built</dt><dd>10–30 November 2026 (~2 weeks active build, solo)</dd>
   <dt>Written</dt><dd><time datetime="2026-12-09">9 December 2026</time></dd>
-  <dt>Status</dt><dd>Won a full game against a person on 29 November; live demo at ROSCon India 2026</dd>
+  <dt>Status</dt><dd>End-to-end playable chess robot; won a full game against a person on 29 November, then recalibrated on site and played live at ROSCon India 2026 through Day 2</dd>
   <dt>Hardware</dt><dd>2 × Dobot Magician with suction cups, Hikrobot MV-CE050-30UC camera, laptop with an RTX 4060</dd>
   <dt>Board</dt><dd>279 mm playing area, 34.875 mm squares, about 290 mm with the frame</dd>
-  <dt>Code</dt><dd><a href="https://github.com/Jeevang1-epic/chess-robot">github.com/Jeevang1-epic/chess-robot</a></dd>
+  <dt>Code</dt><dd><a href="https://github.com/Jeevang1-epic/chess-robot-dobot">github.com/Jeevang1-epic/chess-robot-dobot</a></dd>
 </dl>
 
 <details class="toc-m">
@@ -63,7 +64,7 @@
     <li><a href="#modes"><span class="n">7</span>Four ways to play</a></li>
     <li><a href="#so101"><span class="n">8</span>The SO-101</a></li>
     <li><a href="#next"><span class="n">9</span>What comes next</a></li>
-    <li><a href="#video"><span class="n">10</span>The 90-second version</a></li>
+    <li><a href="#video"><span class="n">10</span>The 74-second overview</a></li>
     <li><a href="#refs">Notes and references</a></li>
   </ol>
 </details>
@@ -80,7 +81,7 @@
 
 <section id="summary" class="summary">
   <p>Between 10 and 30 November 2026 I built a chess robot from two Dobot Magician arms with suction cups, one industrial camera on a pole, and Stockfish. The pieces carry no tags. A ResNet-18 reads each of the 64 squares as empty, white or black, and the game takes the legal move that best explains those 64 readings. Neither arm reaches the whole board, so a move that crosses the middle is handed from one arm to the other on one of five shared squares.</p>
-  <p>On 29 November the robot, playing White with Stockfish at skill 20, mated a person on move 10.<sup class="c"><a href="#r3">3</a>, <a href="#r18">18</a></sup> It then ran as a live demo at ROSCon India 2026. These notes are the engineering record: the layout of the table, the calibration, the perception, the recovery logic and the failures.</p>
+  <p>On 29 November the robot, playing White with Stockfish at skill 20, mated a person on move 10.<sup class="c"><a href="#r3">3</a>, <a href="#r18">18</a></sup> It is a full end-to-end chess robot rather than a scripted table demo: after moving the rig from the lab to ROSCon India 2026, I recalibrated both arms and the camera on site, and it continued playing live games through Day 2 with automatic exposure and brightness adjustment for the venue lighting. These notes are the engineering record: the layout of the table, the calibration, the perception, the recovery logic and the failures.</p>
   <p>It plays four ways: you against the robot, robot against robot, you against Stockfish with only the camera watching, and a full game on simulated arms (<a href="#modes">§7</a>). Next to the Dobots I built the same game for a LeRobot SO-101 with a gripper, once with computed motion and once with a policy learned from teleoperation (<a href="#so101">§8</a>). The SO-101 is not finished.</p>
 </section>
 <p class="note">Every number on this page comes from a file in the repository, cited as a small number and listed under <a href="#refs">Notes and references</a>. Where a number is my own count or a reading off a video, the text says so.</p>
@@ -99,13 +100,20 @@
 <figure>
   <div class="two">
     <img src="media/photos/09_checkmate_lab.jpg" alt="Laptop showing GAME OVER 1-0 checkmate, with the two Dobots and the board behind it" width="1600" height="900" loading="lazy">
-    <img src="media/photos/10_booth.jpg" alt="The two Dobots and the board at the ROSCon India 2026 booth" width="1280" height="720" loading="lazy">
+    <img src="media/photos/roscon-dual-dobot.webp" alt="Two Dobot Magicians facing across the 279 mm board with untagged flat-top pieces and the side-mounted camera at ROSCon India 2026" width="1600" height="900" loading="lazy">
   </div>
-  <figcaption><b>Figure 2.</b><b>Lab, 29 November, and the booth.</b> Left: GAME OVER 1-0. The move list on screen ends …xa6 Nf6 6.Be2 Nxe4 7.Qxe4 g5 8.Bh5 b5 9.Qf5 Rg8 10. White's bishop moves to a6, e2 and h5 each went through a shared square.<sup class="c"><a href="#r2">2</a></sup> Right: the same two arms at ROSCon India 2026.</figcaption>
+  <figcaption><b>Figure 2.</b><b>Lab, 29 November, and ROSCon India 2026.</b> Left: GAME OVER 1-0. The move list on screen ends …xa6 Nf6 6.Be2 Nxe4 7.Qxe4 g5 8.Bh5 b5 9.Qf5 Rg8 10. White's bishop moves to a6, e2 and h5 each went through a shared square.<sup class="c"><a href="#r2">2</a></sup> Right: the same dual-arm rig after moving from the lab to ROSCon India 2026, recalibrated on site for live play through Day 2.</figcaption>
 </figure>
 
 <h2 id="setup"><span class="n">1</span>The table, to scale</h2>
 <p>The board is a folding board with a 279 mm playing area, eight squares of 34.875 mm,<sup class="c"><a href="#r5">5</a></sup> inside a green frame about 290 mm across.<sup class="c"><a href="#r3">3</a></sup> The two Dobots face each other across it, centred on the board. Each round base is 158 mm wide,<sup class="c"><a href="#r4">4</a></sup> with its centre about 162 mm from the nearest edge of the squares and its front face about 80 mm from the first row.<sup class="c"><a href="#r2">2</a></sup> Four AprilTags lie flat on the table just outside the board corners. The camera stands on a pole off the a-file side.</p>
+
+<figure class="rig-figure">
+  <div class="media rig-frame">
+    <img src="media/photos/final-dual-dobot-rig.webp" alt="Final dual-Dobot hardware rig: two opposing Dobot Magicians with suction end-effectors, 279 mm board with 4 corner AprilTags 40 to 43, custom flat-top untagged 3D-printed pieces, and side-mounted Hikrobot camera" width="900" height="1600" loading="eager">
+  </div>
+  <figcaption><b>Figure 3.</b><b>Final dual-Dobot hardware rig:</b> two opposing 4-DOF Dobot Magicians with suction end-effectors, 279 mm board with 4 corner AprilTags (40-43), custom flat-top untagged 3D-printed pieces, and side-mounted 5 MP Hikrobot camera.</figcaption>
+</figure>
 
 <figure>
   <div class="legend" aria-hidden="true">
@@ -116,7 +124,7 @@
     <span><i class="ring"></i>Slot left out</span>
   </div>
   <div class="plan" data-src="plan-data" data-label="Top view of the table to scale: the 279 mm board coloured by which arm reaches each square, both Dobot bases, the four tags and the capture slots."></div>
-  <figcaption><b>Figure 3.</b><b>The table from above, to scale.</b> White's side is on the left. Squares are coloured by which arm reached them at pick height in the 29 November reach check: COM6 ranks 1–4 plus d5 and e5, COM5 ranks 5–8 plus c4, d4 and e4.<sup class="c"><a href="#r2">2</a></sup> Base axes and tag positions are the calibration's own numbers.<sup class="c"><a href="#r1">1</a></sup> The capture slots and the rule that leaves some out are from the game code,<sup class="c"><a href="#r7">7</a></sup> evaluated with the committed calibration. Hover or tab to a square, base, tag or slot for its numbers.</figcaption>
+  <figcaption><b>Figure 4.</b><b>The table from above, to scale.</b> White's side is on the left. Squares are coloured by which arm reached them at pick height in the 29 November reach check: COM6 ranks 1–4 plus d5 and e5, COM5 ranks 5–8 plus c4, d4 and e4.<sup class="c"><a href="#r2">2</a></sup> Base axes and tag positions are the calibration's own numbers.<sup class="c"><a href="#r1">1</a></sup> The capture slots and the rule that leaves some out are from the game code,<sup class="c"><a href="#r7">7</a></sup> evaluated with the committed calibration. Hover or tab to a square, base, tag or slot for its numbers.</figcaption>
   <details class="tv">
     <summary>Table view</summary>
     <table class="tbl w-text">
@@ -172,7 +180,8 @@
 
 <h3><span class="n">1.3</span>Hand-overs and captures</h3>
 <p>A move that one arm cannot finish is split. The first arm carries the piece to a shared square and parks, and the other arm takes it on. The hand-over square is chosen to look legal to someone watching: a square on the move's own line first, then, for a bishop, a square of its own colour, then the rest, nearest the middle first.<sup class="c"><a href="#r7">7</a></sup> That rule came from 30 November, when a bishop was handed over on a square of the other colour.</p>
-<p>A capture starts with the remover. Before the capturing piece moves, the arm on the far side lifts the taken piece and puts it in one of twelve slots beside the board. No slot closer than 40 mm to a table tag is used, because on 27 November captured pieces landed on the tags and hid them from the camera.<sup class="c"><a href="#r7">7</a></sup> With the committed calibration that leaves 7 slots for COM6 and 8 for COM5 (Figure 3).</p>
+<p>A capture starts with the remover. Before the capturing piece moves, the arm on the far side lifts the taken piece and puts it in one of twelve slots beside the board. No slot closer than 40 mm to a table tag is used, because on 27 November captured pieces landed on the tags and hid them from the camera.<sup class="c"><a href="#r7">7</a></sup> With the committed calibration that leaves 7 slots for COM6 and 8 for COM5 (Figure 4).</p>
+<p>Both arms share one calibrated board frame and coordinate under a strict turn lock: only one arm enters the board at a time while the idle arm stays parked at least 55 mm clear, and the camera confirms the board state before the second leg begins. All standard chess edge cases—captures, two-step castling, en passant pawn removal, and pawn promotion—run through the same move pipeline.</p>
 
 <h3><span class="n">1.4</span>Heights</h3>
 <p>Every height is commanded in the controller's flange frame; the config puts the cup 70.2 mm above the flange's z. Piece tops are measured per type: pawn 36.6 mm, rook 41.9, knight 45.6, bishop 46.0, queen 47.8, king 49.6.<sup class="c"><a href="#r1">1</a></sup> Knights, bishops and queens are pressed 2–3 mm deeper when picking, from the pick statistics of 21 and 23 November: a bishop on f1 missed twice at the taught depth and went 2 for 2 at 3 mm deeper. Far-out picks go 0.03 mm deeper per mm of extra radius, at most 3 mm, because picks at a flange radius of 210–242 mm missed at the taught height and worked 2 mm deeper.</p>
@@ -189,9 +198,9 @@
     <span class="pill r">Real</span>
     <div class="bar"></div>
     <div class="knob"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4L2 9l5 5M11 4l5 5-5 5" fill="none" stroke="#1b1b1a" stroke-width="1.6"/></svg></div>
-    <input type="range" min="0" max="100" value="50" aria-label="Slide between the simulation and the real video">
+    <input type="range" min="0" max="100" step="1" value="50" aria-label="Slide between the simulation and the real video" aria-valuetext="50% simulation, 50% real">
   </div>
-  <figcaption><b>Figure 4.</b><b>One frame, t = 15.43 s.</b> Both panels share one board-plane mapping, so squares, tags and the board edge line up. Anything above the board, the arm, the cup and the tops of the pieces, is pushed outward in the real view by parallax, because the phone was not straight above the board. Only the board plane is meant to match.</figcaption>
+  <figcaption><b>Figure 5.</b><b>One frame, t = 15.43 s.</b> Both panels share one board-plane mapping, so squares, tags and the board edge line up. Anything above the board, the arm, the cup and the tops of the pieces, is pushed outward in the real view by parallax, because the phone was not straight above the board. Only the board plane is meant to match.</figcaption>
 </figure>
 
 <figure>
@@ -203,20 +212,20 @@
   </div>
   <div class="media" id="sbs-slot">
     <video src="media/sim_vs_real_side_by_side.mp4" poster="media/sbs_poster.jpg" width="2540" height="752" autoplay muted loop playsinline preload="metadata" aria-label="Side by side: the simulated capture leg and the rectified real video"></video>
-    <img data-src="media/sim_vs_real_side_by_side.gif" alt="Animated side by side of the simulated and the real capture leg" width="2540" height="752" hidden>
+    <img data-src="media/sim_vs_real_side_by_side.gif" alt="Animated side by side of the simulated and the real capture leg" width="1100" height="326" hidden>
   </div>
-  <figcaption><b>Figure 5.</b><b>The whole leg, 7.5 s at 1×.</b> COM5 lifts the taken piece off f6 and parks it in capture slot (185, 105) mm beside the board. The overlay shows the cup position, flange height, cup height above the board, joint angles J1–J3 and the suction state, all from the repo's kinematics. Inset: the arm in its own vertical plane, with exact joint angles and a schematic tool.</figcaption>
+  <figcaption><b>Figure 6.</b><b>The whole leg, 7.5 s at 1×.</b> COM5 lifts the black piece off f6 and places it on h8. The overlay shows the cup position, flange height, cup height above the board, joint angles J1–J3 and the suction state, all from the repo's kinematics. In the rectified phone video on the right, the piece's circular base lands inside h8 while its elevated flat top shifts slightly past the edge from phone parallax.</figcaption>
 </figure>
 
 <figure class="tablefig">
-  <figcaption><b>Table 3.</b><b>What is exact and what is assumed in Figures 4 and 5.</b></figcaption>
+  <figcaption><b>Table 3.</b><b>What is exact and what is assumed in Figures 5 and 6.</b></figcaption>
   <div class="tblwrap"><table class="tbl">
     <thead><tr><th>Exact, from the repository</th><th>Assumed, or read off the video</th></tr></thead>
     <tbody>
       <tr><td>COM5 base axis (−5.51, 297.61) mm, yaw −89.47°, tool 61.79 mm</td><td>Piece type: a knight, for its 45.6 mm height. The clip cannot show which piece it was.</td></tr>
       <tr><td>Travel height 29.9 mm, pick height −32.9 mm, place height −31.5 mm, all flange z</td><td>Park pose (60, 0, −20) mm. The real one is read from the Dobot at run time.</td></tr>
       <tr><td>Lift radius 115 mm, 0.3 s camera pause over the square, 1.0 s suction dwell</td><td>Phase boundaries, marked by hand from the video to about ±0.2 s</td></tr>
-      <tr><td>Joint angles at every waypoint, all inside J1 ±125°, J2 −5…85°, J3 −10…90°</td><td>The slot, (185, 105) mm: the only one of the twelve that fits the video within parallax. (185, 140) is ruled out by the 40 mm tag clearance.</td></tr>
+      <tr><td>Joint angles at every waypoint, all inside J1 ±125°, J2 −5…85°, J3 −10…90°</td><td>Destination h8 (122.1, 122.1) mm: matches where the piece's circular base lands on the board plane; the elevated top leans past the edge from parallax.</td></tr>
     </tbody>
   </table></div>
 </figure>
@@ -227,7 +236,7 @@
 
 <figure>
   <div class="chart commits" data-label="Commits per day, 10 to 30 November 2026. Peak of 32 on 29 November." data-rows='[["10 Nov",9,"first Dobot commit"],["11 Nov",11,""],["12 Nov",8,"camera intrinsics"],["13 Nov",0,""],["14 Nov",3,"camera-only chess"],["15 Nov",6,"first arm motion"],["16 Nov",12,"first two-arm games"],["17 Nov",4,"66-ply game"],["18 Nov",4,""],["19 Nov",12,"piece dataset, GPU training"],["20 Nov",3,"untagged play"],["21 Nov",2,""],["22 Nov",2,"venue set-up"],["23 Nov",1,""],["24 Nov",1,"SO-101"],["25 Nov",0,""],["26 Nov",3,"SO-101 policy runner"],["27 Nov",17,"279 mm board, side camera"],["28 Nov",3,""],["29 Nov",32,"checkmate; restart recovery"],["30 Nov",19,"retrained classifier"]]'></div>
-  <figcaption><b>Figure 6.</b><b>Commits per day, 10–30 November.</b> 152 in total.<sup class="c"><a href="#r17">17</a></sup> Hover or tab through the bars for the day's main change.</figcaption>
+  <figcaption><b>Figure 7.</b><b>Commits per day, 10–30 November.</b> 152 in total.<sup class="c"><a href="#r17">17</a></sup> Hover or tab through the bars for the day's main change.</figcaption>
   <details class="tv">
     <summary>Table view</summary>
     <table class="tbl w-text">
@@ -250,39 +259,69 @@
   <div class="tblwrap"><table class="tbl wide">
     <thead><tr><th>Date</th><th class="n">Day</th><th>What happened</th><th>Measured</th></tr></thead>
     <tbody>
-      <tr><td>12 Nov</td><td class="n">3</td><td>Camera intrinsics for the Hikrobot MV-CE050-30UC, 2592×1944, from 29 views<span class="src">[11]</span></td><td>0.888 px RMS</td></tr>
-      <tr><td>14 Nov</td><td class="n">5</td><td>I moved one tagged cube e2→e4 by hand and the camera measured the move; no arm moved that day. Then camera-only chess with 32 tagged cubes and Stockfish on screen.<span class="src">[12]</span></td><td>70.49 mm against 69.75 mm expected; board pose 0.48 px RMS; 32 of 32 pieces bound</td></tr>
-      <tr><td>15 Nov</td><td class="n">6</td><td>First arm motion (COM6 rose 9.5 mm). A tool-length bug, a tool-head collision, then the first pick-and-place on both arms: 1. e4 e5.<span class="src">[13]</span></td><td>e4 placed 3.4 mm from centre; e5 re-centred from 6.4 to 2.6 mm; about 2.5 mm/s, 2.5 min per move</td></tr>
-      <tr><td>16 Nov</td><td class="n">7</td><td>First two-arm Stockfish games<span class="src">[14]</span></td><td>longest: 13 robot moves, 2.5 mm mean placement, 41.7 s per move</td></tr>
-      <tr><td>17 Nov</td><td class="n">8</td><td>Stockfish at skill 8 on COM6 against Stockfish at skill 3 on COM5, 66 plies<span class="src">[15]</span></td><td>no fault, every pick first try, 1.6 mm mean placement, 28.6 s per move</td></tr>
-      <tr><td>19–20 Nov</td><td class="n">10–11</td><td>Piece dataset from recorded games and GPU training; play with untagged pieces<span class="src">[17] b2dd4ec, ff59f46</span></td><td></td></tr>
-      <tr><td>24, 26 Nov</td><td class="n">15, 17</td><td>In parallel: LeRobot SO-101 real-arm chess play, grasp search, three-camera recording and teleop episodes; a policy runner on 26 Nov<span class="src">[16]</span></td><td>about 165 teleop episodes, my count; the episodes are not in the repo</td></tr>
-      <tr><td>27 Nov</td><td class="n">18</td><td>New 279 mm board with 3D-printed pieces, camera moved to the side<span class="src">[3]</span></td><td></td></tr>
-      <tr><td>28–29 Nov</td><td class="n">19–20</td><td>Overhead-camera attempt fails: the servo box hides the cup<span class="src">[2]</span></td><td>calibration about 40 mm wrong</td></tr>
-      <tr><td>29 Nov</td><td class="n">20</td><td>Recalibration with a reach check, speed-up, a full game won by the robot. Evening: loose-cable restarts, then automatic restart recovery and pick learning.<span class="src">[2], [3]</span></td><td>checkmate on move 10; 32 commits that day</td></tr>
-      <tr><td>30 Nov</td><td class="n">21</td><td>Retrained square classifier installed at 00:00; last commit<span class="src">[3]</span></td><td>see section 4</td></tr>
-      <tr><td>after 30 Nov</td><td class="n"></td><td>Live demo at ROSCon India 2026</td><td>the date is not recorded in the repo</td></tr>
+      <tr><td>12 Nov</td><td class="n">3</td><td>Camera intrinsics for the Hikrobot MV-CE050-30UC, 2592×1944, from 29 views<span class="src"><a href="#r11">[11]</a></span></td><td>0.888 px RMS</td></tr>
+      <tr><td>14 Nov</td><td class="n">5</td><td>I moved one tagged cube e2→e4 by hand and the camera measured the move; no arm moved that day. Then camera-only chess with 32 tagged cubes and Stockfish on screen.<span class="src"><a href="#r12">[12]</a></span></td><td>70.49 mm against 69.75 mm expected; board pose 0.48 px RMS; 32 of 32 pieces bound</td></tr>
+      <tr><td>15 Nov</td><td class="n">6</td><td>First arm motion (COM6 rose 9.5 mm). A tool-length bug, a tool-head collision, then the first pick-and-place on both arms: 1. e4 e5.<span class="src"><a href="#r13">[13]</a></span></td><td>e4 placed 3.4 mm from centre; e5 re-centred from 6.4 to 2.6 mm; about 2.5 mm/s, 2.5 min per move</td></tr>
+      <tr><td>16 Nov</td><td class="n">7</td><td>First two-arm Stockfish games<span class="src"><a href="#r14">[14]</a></span></td><td>longest: 13 robot moves, 2.5 mm mean placement, 41.7 s per move</td></tr>
+      <tr><td>17 Nov</td><td class="n">8</td><td>Stockfish at skill 8 on COM6 against Stockfish at skill 3 on COM5, 66 plies<span class="src"><a href="#r15">[15]</a></span></td><td>no fault, every pick first try, 1.6 mm mean placement, 28.6 s per move</td></tr>
+      <tr><td>19–20 Nov</td><td class="n">10–11</td><td>Piece dataset from recorded games and GPU training; play with untagged pieces<span class="src"><a href="#r17">[17]</a> b2dd4ec, ff59f46</span></td><td></td></tr>
+      <tr><td>24, 26 Nov</td><td class="n">15, 17</td><td>In parallel: LeRobot SO-101 real-arm chess play, grasp search, three-camera recording and teleop episodes; a policy runner on 26 Nov<span class="src"><a href="#r16">[16]</a></span></td><td>about 165 teleop episodes, my count; the episodes are not in the repo</td></tr>
+      <tr><td>27 Nov</td><td class="n">18</td><td>New 279 mm board with 3D-printed pieces, camera moved to the side<span class="src"><a href="#r3">[3]</a></span></td><td></td></tr>
+      <tr><td>28–29 Nov</td><td class="n">19–20</td><td>Overhead-camera attempt fails: the servo box hides the cup<span class="src"><a href="#r2">[2]</a></span></td><td>calibration about 40 mm wrong</td></tr>
+      <tr><td>29 Nov</td><td class="n">20</td><td>Recalibration with a reach check, speed-up, a full game won by the robot. Evening: loose-cable restarts, then automatic restart recovery and pick learning.<span class="src"><a href="#r2">[2]</a>, <a href="#r3">[3]</a></span></td><td>checkmate on move 10; 32 commits that day</td></tr>
+      <tr><td>30 Nov</td><td class="n">21</td><td>Retrained square classifier installed at 00:00; last commit<span class="src"><a href="#r3">[3]</a></span></td><td>see section 4</td></tr>
+      <tr><td>after 30 Nov</td><td class="n"></td><td>Moved from the lab to ROSCon India 2026, recalibrated on site, and played full end-to-end games through Day 2 with automatic camera exposure and brightness adjustment</td><td>venue recalibration and live play; date not recorded in the repo</td></tr>
     </tbody>
   </table></div>
 </figure>
 
+<h3 id="evolution"><span class="n">3.1</span>Build evolution (Day 1 to final rig)</h3>
 <figure>
-  <div class="gallery" data-gallery aria-roledescription="carousel" aria-label="Photos of the build">
+  <div class="gallery" data-gallery aria-roledescription="carousel" aria-label="Build Evolution (Day 1 to Final Rig)">
     <div class="slides" tabindex="0">
-      <figure class="slide"><div class="frame"><img src="media/photos/01_board_and_markers.jpg" alt="Paper chessboard with four AprilTags at the corners" width="768" height="1024" loading="eager"></div><figcaption>Paper board, corner tags 40–43</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/02_e2e4_verified.jpg" alt="Laptop showing MOVE VERIFIED e2 to e4" width="1024" height="576" loading="lazy"></div><figcaption>14 Nov: e2→e4 verified, moved by hand</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/03_tagged_cubes.jpg" alt="Tagged cubes on the board" width="768" height="1024" loading="lazy"></div><figcaption>32 tagged cubes</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/04_camera_only_chess_a.jpg" alt="Camera-only chess overlay on the laptop" width="1024" height="768" loading="lazy"></div><figcaption>14 Nov: camera-only chess</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/05_camera_only_chess_b.jpg" alt="Camera-only chess with the Stockfish reply on screen" width="1024" height="768" loading="lazy"></div><figcaption>14 Nov: Stockfish replies</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/06_lab_dual_dobot_cubes.jpg" alt="Lab table with coloured cubes and a Dobot" width="1024" height="768" loading="lazy"></div><figcaption>Colour-coded cube set, two arms</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/07_dual_pick_cubes.jpg" alt="Both Dobots picking tagged cubes" width="1024" height="576" loading="lazy"></div><figcaption>Both arms picking</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/08_so101_real_pieces.jpg" alt="LeRobot SO-101 arms over a chessboard with real pieces" width="1600" height="900" loading="lazy"></div><figcaption>LeRobot SO-101, real pieces</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/09_checkmate_lab.jpg" alt="Laptop showing game over, checkmate" width="1600" height="900" loading="lazy"></div><figcaption>29 Nov: checkmate, 1-0</figcaption></figure>
-      <figure class="slide"><div class="frame"><img src="media/photos/10_booth.jpg" alt="Two Dobots at the conference booth" width="1280" height="720" loading="lazy"></div><figcaption>ROSCon India 2026 booth</figcaption></figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-01-board-anchors.webp" alt="Printed 279 mm board with four corner AprilTag anchors 40 to 43 and initial single-arm alignment" width="768" height="1024" loading="eager"></div>
+        <figcaption>Step 1: Printed 279 mm board with four corner AprilTag anchors (40-43) and initial single-arm alignment.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-02-e2e4-verified.webp" alt="Live verification screen showing e2 to e4 displacement 70.49 mm vs 69.75 mm nominal" width="1024" height="576" loading="lazy"></div>
+        <figcaption>Step 2: First single-piece move verification (e2 -&gt; e4): 70.49 mm measured vs 69.75 mm nominal (0.74 mm error).</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-03-bench-tagging.webp" alt="Dual-Dobot bench layout with printed AprilTag sheets and initial 32-cube test set" width="1024" height="768" loading="lazy"></div>
+        <figcaption>Step 3: Dual-Dobot bench layout and hand-tagging the initial 32-cube test set.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-04-tagged-cube-grid.webp" alt="Full 32-piece tagged cube grid on the 4-anchor board" width="768" height="1024" loading="lazy"></div>
+        <figcaption>Step 4: Full 32-piece tagged cube grid ready for end-to-end vision and board-state tracking.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-05-camera-only-stockfish.webp" alt="Camera-only chess pipeline tracking 32 of 32 pieces at 1.68 px RMSE with live Stockfish overlay" width="1024" height="606" loading="lazy"></div>
+        <figcaption>Step 5: Camera-only chess pipeline tracking 32/32 pieces (1.68 px board pose RMSE) with live Stockfish move overlay.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-06-dual-suction-pick.webp" alt="Closed-loop dual-Dobot suction pick-and-place lifting a yellow tagged cube" width="1024" height="576" loading="lazy"></div>
+        <figcaption>Step 6: First closed-loop dual-Dobot suction pick-and-place on tagged cubes.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/evo-07-real-pieces-transition.webp" alt="Transition from tagged cubes to real chess pieces on the 4-anchor board" width="1600" height="900" loading="lazy"></div>
+        <figcaption>Step 7: Transitioning from tagged cubes to real chess pieces on the 4-anchor board.</figcaption>
+      </figure>
+      <figure class="slide">
+        <div class="frame"><img src="media/photos/final-dual-dobot-rig.webp" alt="Final untagged dual-Dobot setup with custom flat-top 3D-printed pieces and side-mounted Hikrobot camera" width="900" height="1600" loading="lazy"></div>
+        <figcaption>Step 8: Final untagged dual-Dobot setup with custom flat-top 3D-printed pieces and side-mounted Hikrobot camera.</figcaption>
+      </figure>
     </div>
-    <div class="gnav"><button class="btn" type="button" data-g="-1" aria-label="Previous photo">Previous</button><span class="gcount" aria-live="polite">1 / 10</span><button class="btn" type="button" data-g="1" aria-label="Next photo">Next</button></div>
+    <div class="gnav">
+      <button class="btn" type="button" data-g="-1" aria-label="Previous slide"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Previous</span></button>
+      <div class="gmeta">
+        <div class="gdots" role="tablist" aria-label="Build evolution steps"></div>
+        <span class="gcount" aria-live="polite">1 / 8</span>
+      </div>
+      <button class="btn" type="button" data-g="1" aria-label="Next slide"><span>Next</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
   </div>
-  <figcaption><b>Figure 7.</b><b>The build in photos, in order.</b> With tags on the cubes the camera knew every piece's identity directly; the reach problem was the same.</figcaption>
+  <figcaption><b>Figure 8.</b><b>Build evolution (Day 1 to final rig).</b> Eight milestones from the first taped paper board and corner AprilTags to the untagged dual-Dobot rig with custom flat-top pieces. Use the arrows, dots, keyboard Left/Right, or swipe.</figcaption>
 </figure>
 
 <h2 id="perception"><span class="n">4</span>Camera-only perception</h2>
@@ -325,7 +364,7 @@
     <span><i class="dot" style="background:var(--new)"></i>New model</span>
   </div>
   <div class="chart dumbbell" data-max="75" data-label="Moves read correctly out of 75 under eight light conditions, old model against new model." data-rows='[["normal",74,75],["half light",51,75],["30 % light",0,67],["hazy, low contrast",50,75],["a person&#39;s shadow",63,75],["out of focus",5,75],["warm or blue lamps",74,75],["glare and a lamp stripe",3,19]]'></div>
-  <figcaption><b>Figure 8.</b><b>Moves read correctly, of 75, under replayed light.</b> Wrong or phantom moves were 0 for both models in every condition: when the model is unsure, the game waits. Glare is still weak.<sup class="c"><a href="#r3">3</a></sup></figcaption>
+  <figcaption><b>Figure 9.</b><b>Moves read correctly, of 75, under replayed light.</b> Wrong or phantom moves were 0 for both models in every condition: when the model is unsure, the game waits. Glare is still weak.<sup class="c"><a href="#r3">3</a></sup></figcaption>
   <details class="tv">
     <summary>Table view</summary>
     <table class="tbl w-text">
@@ -355,9 +394,9 @@
 <figure>
   <div class="two">
     <img src="media/photos/e2e4_verified_screen.jpg" alt="Camera view with the board grid and the e2 to e4 move verified" width="1280" height="960" loading="lazy">
-    <img src="media/photos/04_camera_only_chess_a.jpg" alt="Camera-only chess with 32 tagged cubes" width="1024" height="768" loading="lazy">
+    <img src="media/photos/04_camera_only_chess_a.jpg" alt="Camera-only chess with 32 tagged cubes" width="1024" height="600" loading="lazy">
   </div>
-  <figcaption><b>Figure 9.</b><b>14 November, before any arm moved.</b> Left: the first tracked move, from the evidence folder. The cube went e2→e4 by hand; the camera measured 70.49 mm against the expected 69.75 mm. Right: the same day, all 32 tagged cubes bound to squares, board pose 0.48 px RMS.<sup class="c"><a href="#r12">12</a></sup></figcaption>
+  <figcaption><b>Figure 10.</b><b>14 November, before any arm moved.</b> Left: direct evidence capture of the e2→e4 verification (70.49 mm measured vs 69.75 mm nominal). Right: all 32 tagged cubes bound to squares at 0.48 px board pose RMS.<sup class="c"><a href="#r12">12</a></sup></figcaption>
 </figure>
 
 <h2 id="moves"><span class="n">5</span>Moves, picks and recovery</h2>
@@ -377,6 +416,24 @@
 </figure>
 <p>Anything but <code>ok</code> pauses. <code>ambiguous</code> means two moves explain the picture almost equally well. <code>mismatch</code> means even the best move leaves a square the classifier disagrees with: a knocked piece, a hand, a piece still in someone's fingers. For a human move the loop keeps looking for 4 s before it complains. If three or more squares disagree for 8 s, it assumes the camera was knocked and registers the board again, once per turn.<sup class="c"><a href="#r8">8</a></sup></p>
 
+<figure>
+  <div class="decoder" data-decoder>
+    <div class="ctrl"><span class="lbl">Scenario</span>
+      <div class="seg" role="group" aria-label="Occupancy move decoder scenarios">
+        <button type="button" data-sc="0" aria-pressed="true">1. e2→e4</button>
+        <button type="button" data-sc="1" aria-pressed="false">Capture Qxf6</button>
+        <button type="button" data-sc="2" aria-pressed="false">Castling O-O</button>
+        <button type="button" data-sc="3" aria-pressed="false">En passant</button>
+      </div>
+    </div>
+    <div class="dec-body">
+      <div class="dec-board" aria-label="Changed squares occupancy view"></div>
+      <div class="dec-panel" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption><b>Interactive check.</b><b>Why identical flat tops need zero shape recognition.</b> Because <code>python-chess</code> already knows which piece stood on every square before the move, ResNet-18 only needs 3 occupancy classes (<code>empty</code>, <code>white</code>, <code>black</code>). Pick a scenario to inspect the changed squares and resulting log-likelihood margin.</figcaption>
+</figure>
+
 <h3><span class="n">5.2</span>Picks: look, try, try differently</h3>
 <p>The arm goes out at travel height, stops over the source square and holds still for 0.3 s while the camera finds the cup. If the cup is found within 15 mm of where it should be, that offset corrects the pick; larger readings are treated as a wrong detection. The arm picks and places in one go, then parks, where it hides nothing, and the camera checks the source square. A missed pick leaves the piece where it was and the cup releases nothing, so the arm simply tries again, differently.<sup class="c"><a href="#r7">7</a></sup></p>
 
@@ -392,7 +449,7 @@
       </div>
     </div>
   </div>
-  <figcaption><b>Figure 10.</b><b>The eight tries of one pick, as ordered on 29 November.</b> Offsets are sideways or along the line from the base axis to the square. Retry height is 2 mm below pick height. Any try after the first that would take the arm past a joint limit, with a margin (J2 −4…84°), is left out.<sup class="c"><a href="#r7">7</a></sup></figcaption>
+  <figcaption><b>Figure 11.</b><b>The eight tries of one pick, as ordered on 29 November.</b> Offsets are sideways or along the line from the base axis to the square. Retry height is 2 mm below pick height. Any try after the first that would take the arm past a joint limit, with a margin (J2 −4…84°), is left out.<sup class="c"><a href="#r7">7</a></sup></figcaption>
   <details class="tv">
     <summary>Table view</summary>
     <table class="tbl w-text">
@@ -457,7 +514,7 @@
     <img src="media/photos/e5_before_recentre.jpg" alt="Tagged cube on e5 off centre, a red cross at the square centre" width="520" height="520" loading="lazy">
     <img src="media/photos/e5_after_recentre.jpg" alt="The same cube after the closed-loop re-centre" width="520" height="520" loading="lazy">
   </div>
-  <figcaption><b>Figure 11.</b><b>15 November, the e5 pawn before and after the closed-loop re-centre.</b> 6.4 mm, then 2.6 mm from the square centre (red cross). Frames from the evidence folder.<sup class="c"><a href="#r13">13</a></sup></figcaption>
+  <figcaption><b>Figure 12.</b><b>15 November, the e5 pawn before and after the closed-loop re-centre.</b> 6.4 mm, then 2.6 mm from the square centre (red cross). Frames from the evidence folder.<sup class="c"><a href="#r13">13</a></sup></figcaption>
 </figure>
 
 <h3><span class="n">6.1</span>What the failures say</h3>
@@ -492,28 +549,33 @@
 <h3><span class="n">8.2</span>Learned motion</h3>
 <p>The second learns the pick from demonstrations. <code>so101_teleop_record.py</code> records an episode while I move the leader arm and the follower copies it. Each episode is saved with three cameras (overhead, wrist and laptop side) as a LeRobot v3.0 dataset: the follower&#39;s six joint values are the state, the leader&#39;s six are the action. I recorded about 165 episodes. <code>so101_run_policy.py</code> runs a trained LeRobot policy such as ACT on the real follower. It starts paused, with an offline check and a dry run on live cameras before anything moves.<sup class="c"><a href="#r22">22</a></sup></p>
 <p>Its launcher, <code>run-so101.ps1</code>, has the same games: <code>play</code>, you against the robot with both arms working for the robot; <code>dual</code>, robot against robot; and <code>vision-test</code>, where the camera and Stockfish run and you make the robot&#39;s moves by hand.<sup class="c"><a href="#r20">20</a></sup></p>
-<figure data-video>
+<figure>
   <div class="two">
-    <div class="media">
-      <video src="media/so101_pick_2x.mp4" poster="media/so101_poster.jpg" width="624" height="352" autoplay muted loop playsinline preload="metadata" aria-label="SO-101 pick and place on real pieces, 2 times speed"></video>
-      <span class="pill dark">SO-101 · 2× speed</span>
+    <div class="media" data-video>
+      <video src="media/so101_teleop_record.mp4" poster="media/so101_teleop_poster.jpg" width="624" height="352" autoplay muted loop playsinline preload="metadata" aria-label="Recording SO-101 teleoperation demonstration episodes on real chess pieces"></video>
+      <span class="pill dark">Teleop recording · 1×</span>
       <div class="vbar"><i></i></div>
       <button class="vbtn" type="button" aria-label="Pause video"></button>
     </div>
-    <img src="media/photos/08_so101_real_pieces.jpg" alt="Two LeRobot SO-101 arms over a chessboard with real pieces" width="1600" height="900" loading="lazy">
+    <div class="media" data-video>
+      <video src="media/so101_pick_2x.mp4" poster="media/so101_poster.jpg" width="624" height="352" autoplay muted loop playsinline preload="metadata" aria-label="SO-101 pick and place on real pieces, 2 times speed"></video>
+      <span class="pill dark">SO-101 pick · 2× speed</span>
+      <div class="vbar"><i></i></div>
+      <button class="vbtn" type="button" aria-label="Pause video"></button>
+    </div>
   </div>
-  <figcaption><b>Figure 12.</b><b>The SO-101 on real pieces.</b> Left: a later run at 2× speed, handheld phone video. This pick and place went through, better than the earlier runs. Right: two SO-101 arms over the board.</figcaption>
+  <figcaption><b>Figure 13.</b><b>The SO-101 on real pieces: teleoperation recording and pick execution.</b> Left: recording demonstration episodes with <code>so101_teleop_record.py</code>, moving the leader arm while the follower mirrors it over the board. Right: a later real-piece pick-and-place run at 2× speed, handheld phone video.</figcaption>
 </figure>
 <p>It is better than it was, and still not reliable enough for a full game the way the Dobot set-up is. That is why the Dobots went to ROSCon. I am still working on it.</p>
 
 <h2 id="next"><span class="n">9</span>What comes next</h2>
-<p>The next build is a camera-free CoreXY smart chessboard. A board that knows its own occupancy needs no lighting rules, and a gantry under the board has no reach limit and no hand-over. These notes are the record of why.</p>
+<p>Light, reach limits and loose cables caused nearly every failure above. The next build removes both the camera and the arms above the board—direct board sensing and under-board actuation, with no lighting rules and no hand-overs. These notes are the record of why.</p>
 
-<h2 id="video"><span class="n">10</span>The 90-second version</h2>
-<p>The same story as a video: real footage, dated captions, no music. Each clip&#39;s speed is in its caption.</p>
+<h2 id="video"><span class="n">10</span>The 74-second overview</h2>
+<p>The full story as a 60 fps showcase cut: real hardware clips, calibration metrics, ResNet-18 occupancy logic, dual-arm sync, Sim-vs-Real, ROSCon India 2026, and the parallel SO-101 build.</p>
 <figure>
-  <div class="media"><video src="media/dobot_journey_linkedin.mp4" poster="media/journey_poster.jpg" width="1920" height="1080" controls playsinline preload="metadata" aria-label="The build as a 90-second video"></video></div>
-  <figcaption><b>Figure 13.</b><b>1920×1080, 89.5 s.</b> Opens on the ROSCon capture, then runs in date order from the simulation era to the booth and the SO-101, with one card on how the classifier was trained and one on the ways to play.</figcaption>
+  <div class="media"><video src="media/dobot_showcase_v2_linkedin.mp4" poster="media/journey_poster.jpg" width="1920" height="1080" controls playsinline preload="metadata" aria-label="The build as a 74-second 60 fps overview video"></video></div>
+  <figcaption><b>Figure 14.</b><b>1920×1080, 60 fps, 74.0 s.</b> Opens on live ROSCon play, traces calibration, untagged ResNet-18 occupancy inference, dual-arm hand-overs, calibrated Sim-vs-Real (f6→h8), on-site ROSCon recalibration through Day 2, and the parallel SO-101 IK + ACT work.</figcaption>
 </figure>
 
 <h2 id="refs">Notes and references</h2>
@@ -543,14 +605,14 @@
   <li id="r22"><code>software/chess_robot/tools/so101_teleop_record.py</code> and <code>so101_run_policy.py</code>: teleop episodes and the policy runner.</li>
   <li id="r23">Commits <code>109270c</code> (24 Nov) and <code>2c7f7c7</code> (26 Nov): SO-101 real-arm play, grasp search, recording, servo gains, policy runner.</li>
 </ol>
-<p class="note"><strong>Sources outside the repository.</strong> The count of about 165 SO-101 teleop episodes is my own; the episodes are not in the repo. The SO-101 clip in Figure 12, the booth footage and the date of ROSCon India 2026 come from phone videos and photos, not from robot logs. Phase timings of the capture in Figures 4 and 5: read off the phone video by hand, ±0.2 s.</p>
+<p class="note"><strong>Sources outside the repository.</strong> The count of about 165 SO-101 teleop episodes is my own; the episodes are not in the repo. The SO-101 clips in Figure 13, the booth footage and the date of ROSCon India 2026 come from phone videos and photos, not from robot logs. Phase timings of the capture in Figures 5 and 6: read off the phone video by hand, ±0.2 s.</p>
 <p class="note">The figures, the video edit and this page come from the scripts in <code>tools/</code>. Fonts: Newsreader, Inter and JetBrains Mono, all under the SIL Open Font License.</p>
 </main>
 </div>
 
 <footer class="foot">
   <span>Puttala Jeevan Kumar · Dobot chess robot · November 2026</span>
-  <a href="#summary">Back to top</a>
+  <a href="#top">Back to top</a>
 </footer>
 
 <script type="application/json" id="plan-data">{"square_mm":34.875,"frame_mm":290,"base_diameter_mm":158,"arms":{"com6":{"name":"COM6","role":"plays White","axis":[-13.93,-302.58],"yaw":"83.72","edge_mm":162},"com5":{"name":"COM5","role":"Black side, helper","axis":[-5.51,297.61],"yaw":"−89.47","edge_mm":159}},"reach":{"com6":["a1","a2","a3","a4","b1","b2","b3","b4","c1","c2","c3","c4","d1","d2","d3","d4","d5","e1","e2","e3","e4","e5","f1","f2","f3","f4","g1","g2","g3","g4","h1","h2","h3","h4"],"com5":["a5","a6","a7","a8","b5","b6","b7","b8","c4","c5","c6","c7","c8","d4","d5","d6","d7","d8","e4","e5","e6","e7","e8","f5","f6","f7","f8","g5","g6","g7","g8","h5","h6","h7","h8"]},"labels":{"com6":"COM6 only","com5":"COM5 only","both":"both arms, a hand-over square"},"com5_missed":{"a1":"not reached, flange radius 376 mm (limit 265 mm)","b1":"not reached, flange radius 368 mm (limit 265 mm)","c1":"not reached, flange radius 363 mm (limit 265 mm)","d1":"not reached, flange radius 361 mm (limit 265 mm)","e1":"not reached, flange radius 362 mm (limit 265 mm)","f1":"not reached, flange radius 365 mm (limit 265 mm)","g1":"not reached, flange radius 372 mm (limit 265 mm)","h1":"not reached, flange radius 381 mm (limit 265 mm)","h2":"not reached, flange radius 347 mm (limit 265 mm)","g2":"not reached, flange radius 338 mm (limit 265 mm)","f2":"not reached, flange radius 331 mm (limit 265 mm)","e2":"not reached, flange radius 327 mm (limit 265 mm)","d2":"not reached, flange radius 326 mm (limit 265 mm)","c2":"not reached, flange radius 329 mm (limit 265 mm)","b2":"not reached, flange radius 334 mm (limit 265 mm)","a2":"not reached, flange radius 342 mm (limit 265 mm)","a3":"not reached, flange radius 309 mm (limit 265 mm)","b3":"not reached, flange radius 300 mm (limit 265 mm)","c3":"not reached, flange radius 294 mm (limit 265 mm)","d3":"not reached, flange radius 291 mm (limit 265 mm)","e3":"not reached, flange radius 292 mm (limit 265 mm)","f3":"not reached, flange radius 296 mm (limit 265 mm)","g3":"not reached, flange radius 304 mm (limit 265 mm)","h3":"not reached, flange radius 315 mm (limit 265 mm)","h4":"not reached, flange radius 282 mm (limit 265 mm)","g4":"not reached, flange radius 270 mm (limit 265 mm)","f4":"not reached, J2 80.4° at pick height (limit 80°)","b4":"not reached, flange radius 266 mm (limit 265 mm)","a4":"not reached, flange radius 276 mm (limit 265 mm)"},"tags":[{"id":40,"xy":[161.09,157.58],"corner":"by h8"},{"id":41,"xy":[-156.83,158.63],"corner":"by a8"},{"id":42,"xy":[-155.2,-158.71],"corner":"by a1"},{"id":43,"xy":[159.72,-159.06],"corner":"by h1"}],"slots":[{"arm":"COM6","xy":[-185.0,-140.0],"used":false,"note":"left out: 35.2 mm from tag 42, under the 40 mm clearance"},{"arm":"COM6","xy":[185.0,-140.0],"used":false,"note":"left out: 31.7 mm from tag 43, under the 40 mm clearance"},{"arm":"COM6","xy":[-185.0,-105.0],"used":true,"note":"in use: reachable, 61.4 mm from the nearest tag"},{"arm":"COM6","xy":[185.0,-105.0],"used":true,"note":"in use: reachable, 59.7 mm from the nearest tag"},{"arm":"COM6","xy":[-185.0,-70.0],"used":true,"note":"in use: reachable, 93.6 mm from the nearest tag"},{"arm":"COM6","xy":[185.0,-70.0],"used":true,"note":"in use: reachable, 92.6 mm from the nearest tag"},{"arm":"COM6","xy":[-185.0,-175.0],"used":false,"note":"left out: 34.0 mm from tag 42, under the 40 mm clearance"},{"arm":"COM6","xy":[185.0,-175.0],"used":false,"note":"left out: 29.9 mm from tag 43, under the 40 mm clearance"},{"arm":"COM6","xy":[-220.0,-105.0],"used":true,"note":"in use: reachable, 84.2 mm from the nearest tag"},{"arm":"COM6","xy":[220.0,-105.0],"used":true,"note":"in use: reachable, 81.0 mm from the nearest tag"},{"arm":"COM6","xy":[-220.0,-70.0],"used":true,"note":"in use: reachable, 109.9 mm from the nearest tag"},{"arm":"COM6","xy":[220.0,-70.0],"used":false,"note":"left out: outside COM6's reach with the committed calibration"},{"arm":"COM5","xy":[-185.0,140.0],"used":false,"note":"left out: 33.8 mm from tag 41, under the 40 mm clearance"},{"arm":"COM5","xy":[185.0,140.0],"used":false,"note":"left out: 29.7 mm from tag 40, under the 40 mm clearance"},{"arm":"COM5","xy":[-185.0,105.0],"used":true,"note":"in use: reachable, 60.6 mm from the nearest tag"},{"arm":"COM5","xy":[185.0,105.0],"used":true,"note":"in use: reachable, 57.8 mm from the nearest tag"},{"arm":"COM5","xy":[-185.0,70.0],"used":true,"note":"in use: reachable, 93.0 mm from the nearest tag"},{"arm":"COM5","xy":[185.0,70.0],"used":true,"note":"in use: reachable, 90.8 mm from the nearest tag"},{"arm":"COM5","xy":[-185.0,175.0],"used":false,"note":"left out: 32.6 mm from tag 41, under the 40 mm clearance"},{"arm":"COM5","xy":[185.0,175.0],"used":false,"note":"left out: 29.6 mm from tag 40, under the 40 mm clearance"},{"arm":"COM5","xy":[-220.0,105.0],"used":true,"note":"in use: reachable, 82.9 mm from the nearest tag"},{"arm":"COM5","xy":[220.0,105.0],"used":true,"note":"in use: reachable, 79.0 mm from the nearest tag"},{"arm":"COM5","xy":[-220.0,70.0],"used":true,"note":"in use: reachable, 108.8 mm from the nearest tag"},{"arm":"COM5","xy":[220.0,70.0],"used":true,"note":"in use: reachable, 105.5 mm from the nearest tag"}],"camera":"camera on a pole, about 61 cm to this side, 1.28 m up, tilted about 27°"}</script>
