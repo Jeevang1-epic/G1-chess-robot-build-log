@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Dobots, one camera: a chess robot that plays a full game</title>
-<meta name="description" content="Engineering notes on a camera-only, two-arm Dobot Magician chess robot built in 21 days: the table to scale, calibration, square classifier, legal-move inference, pick retries, reboot recovery and what broke.">
+<meta name="description" content="Engineering notes on a camera-only, two-arm Dobot Magician chess robot built solo in under two weeks: the table to scale, calibration, square classifier, legal-move inference, pick retries, reboot recovery and what broke.">
 <meta name="author" content="Puttala Jeevan Kumar">
 <meta property="og:title" content="Two Dobots, one camera: a chess robot that plays a full game">
 <meta property="og:type" content="article">
@@ -87,7 +87,7 @@
 <p class="note">Every number on this page comes from a file in the repository, cited as a small number and listed under <a href="#refs">Notes and references</a>. Where a number is my own count or a reading off a video, the text says so.</p>
 
 <div class="stats" role="list">
-  <div class="stat" role="listitem"><div class="v">21 days</div><div class="l">from the first to the last Dobot commit, 10–30 Nov</div></div>
+  <div class="stat" role="listitem"><div class="v">~2 weeks</div><div class="l">active build across 10–30 Nov (first to last Dobot commit)</div></div>
   <div class="stat" role="listitem"><div class="v">279 mm</div><div class="l">playing area, 8 × 34.875 mm squares; about 290 mm with the frame</div></div>
   <div class="stat" role="listitem"><div class="v">5 squares</div><div class="l">shared by both arms with the bases about 8 cm from the board; none at 11 cm</div></div>
   <div class="stat" role="listitem"><div class="v">1.3 / 1.6 mm</div><div class="l">camera-to-arm board fit RMS, COM6 / COM5</div></div>
@@ -232,7 +232,7 @@
 <p class="note">Timing check. From leaving park to releasing the piece, the video shows about 5.8 s. A trapezoidal speed profile at the configured Cartesian speeds (350 mm/s and 900 mm/s² empty, 270 mm/s and 600 mm/s² carrying) predicts about 6.05 s. Single phases agree much worse: the carry alone is 1.70 s in the video against 0.86 s predicted. So the geometry is modelled; the timing is not.</p>
 
 <h2 id="timeline"><span class="n">3</span>Timeline</h2>
-<p>Before the arms I spent five weeks in simulation: 146 commits between 4 October and 9 November on a Franka FR3 chess world in Gazebo. The first Dobot commit is 10 November at 08:49. All 298 commits in the repository are under my name.<sup class="c"><a href="#r17">17</a></sup> The constraints were one person, two hobby-grade 4-DOF arms with suction cups, one camera and one Windows laptop with an RTX 4060.</p>
+<p>Before the arms I spent five weeks in simulation: 146 commits between 4 October and 9 November on a Franka FR3 chess world in Gazebo. The first Dobot commit is 10 November at 08:49.<sup class="c"><a href="#r17">17</a></sup> The hardware setup was two hobby-grade 4-DOF arms with suction cups, one camera and one Windows laptop with an RTX 4060.</p>
 
 <figure>
   <div class="chart commits" data-label="Commits per day, 10 to 30 November 2026. Peak of 32 on 29 November." data-rows='[["10 Nov",9,"first Dobot commit"],["11 Nov",11,""],["12 Nov",8,"camera intrinsics"],["13 Nov",0,""],["14 Nov",3,"camera-only chess"],["15 Nov",6,"first arm motion"],["16 Nov",12,"first two-arm games"],["17 Nov",4,"66-ply game"],["18 Nov",4,""],["19 Nov",12,"piece dataset, GPU training"],["20 Nov",3,"untagged play"],["21 Nov",2,""],["22 Nov",2,"venue set-up"],["23 Nov",1,""],["24 Nov",1,"SO-101"],["25 Nov",0,""],["26 Nov",3,"SO-101 policy runner"],["27 Nov",17,"279 mm board, side camera"],["28 Nov",3,""],["29 Nov",32,"checkmate; restart recovery"],["30 Nov",19,"retrained classifier"]]'></div>
