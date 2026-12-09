@@ -75,7 +75,7 @@
     <div class="vbar"><i></i></div>
     <button class="vbtn" type="button" aria-label="Pause video"></button>
   </div>
-  <figcaption><b>Figure 1.</b><b>A lab game, a person (Black) against the robot (White).</b> 96 s of real time shown as a 12 s loop, one phone take, no cuts. It is not the whole game: the camera recordings of full games sit in the laptop's <code>.runtime</code> folder, which is not committed.</figcaption>
+  <figcaption><b>Figure 1.</b><b>A lab game, a person (Black) against the robot (White).</b> 96 s of real time shown as a 12 s loop, one phone take, no cuts. At normal speed a robot move takes about 29 s (mean 28.6 s over the 17 November game). The arms travel at up to 350 mm/s empty and 270 mm/s carrying a piece, so the 8× loop is far faster than the robot really moves. Full-game camera recordings are kept on the laptop, not in this repository.</figcaption>
 </figure>
 
 <section id="summary" class="summary">
@@ -220,7 +220,7 @@
     </tbody>
   </table></div>
 </figure>
-<p class="note">One honest check. From leaving park to releasing the piece, the video shows about 5.8 s. A trapezoidal speed profile at the configured Cartesian speeds (350 mm/s and 900 mm/s² empty, 270 mm/s and 600 mm/s² carrying) predicts about 6.05 s. Single phases agree much worse: the carry alone is 1.70 s in the video against 0.86 s predicted. So I claim the geometry is modelled, not the timing.</p>
+<p class="note">Timing check. From leaving park to releasing the piece, the video shows about 5.8 s. A trapezoidal speed profile at the configured Cartesian speeds (350 mm/s and 900 mm/s² empty, 270 mm/s and 600 mm/s² carrying) predicts about 6.05 s. Single phases agree much worse: the carry alone is 1.70 s in the video against 0.86 s predicted. So the geometry is modelled; the timing is not.</p>
 
 <h2 id="timeline"><span class="n">3</span>Timeline</h2>
 <p>Before the arms I spent five weeks in simulation: 146 commits between 4 October and 9 November on a Franka FR3 chess world in Gazebo. The first Dobot commit is 10 November at 08:49. All 298 commits in the repository are under my name.<sup class="c"><a href="#r17">17</a></sup> The constraints were one person, two hobby-grade 4-DOF arms with suction cups, one camera and one Windows laptop with an RTX 4060.</p>
@@ -266,21 +266,23 @@
   </table></div>
 </figure>
 
-<p>The photos carry no timestamps (they went through WhatsApp), so I ordered them by what is on the table and matched them against the dated reports. Dates are given only where a report pins them down.</p>
 <figure>
-  <div class="photos">
-    <figure><img src="media/photos/01_board_and_markers.jpg" alt="Paper chessboard with four AprilTags at the corners" width="768" height="1024" loading="lazy"><figcaption><b>a</b> Paper board, corner tags 40–43</figcaption></figure>
-    <figure><img src="media/photos/02_e2e4_verified.jpg" alt="Laptop showing MOVE VERIFIED e2 to e4" width="1024" height="576" loading="lazy"><figcaption><b>b</b> 14 Nov: e2→e4 verified, moved by hand</figcaption></figure>
-    <figure><img src="media/photos/03_tagged_cubes.jpg" alt="Tagged cubes on the board" width="768" height="1024" loading="lazy"><figcaption><b>c</b> 32 tagged cubes</figcaption></figure>
-    <figure><img src="media/photos/04_camera_only_chess_a.jpg" alt="Camera-only chess overlay on the laptop" width="1024" height="768" loading="lazy"><figcaption><b>d</b> 14 Nov: camera-only chess</figcaption></figure>
-    <figure><img src="media/photos/05_camera_only_chess_b.jpg" alt="Camera-only chess with the Stockfish reply on screen" width="1024" height="768" loading="lazy"><figcaption><b>e</b> 14 Nov: Stockfish replies</figcaption></figure>
-    <figure><img src="media/photos/06_lab_dual_dobot_cubes.jpg" alt="Lab table with coloured cubes and a Dobot" width="1024" height="768" loading="lazy"><figcaption><b>f</b> Colour-coded cube set, two arms</figcaption></figure>
-    <figure><img src="media/photos/07_dual_pick_cubes.jpg" alt="Both Dobots picking tagged cubes" width="1024" height="576" loading="lazy"><figcaption><b>g</b> Both arms picking</figcaption></figure>
-    <figure><img src="media/photos/08_so101_real_pieces.jpg" alt="LeRobot SO-101 arms over a chessboard with real pieces" width="1600" height="900" loading="lazy"><figcaption><b>h</b> LeRobot SO-101, real pieces</figcaption></figure>
-    <figure><img src="media/photos/09_checkmate_lab.jpg" alt="Laptop showing game over, checkmate" width="1600" height="900" loading="lazy"><figcaption><b>i</b> 29 Nov: checkmate, 1-0</figcaption></figure>
-    <figure><img src="media/photos/10_booth.jpg" alt="Two Dobots at the conference booth" width="1280" height="720" loading="lazy"><figcaption><b>j</b> ROSCon India 2026 booth</figcaption></figure>
+  <div class="gallery" data-gallery aria-roledescription="carousel" aria-label="Photos of the build">
+    <div class="slides" tabindex="0">
+      <figure class="slide"><div class="frame"><img src="media/photos/01_board_and_markers.jpg" alt="Paper chessboard with four AprilTags at the corners" width="768" height="1024" loading="eager"></div><figcaption>Paper board, corner tags 40–43</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/02_e2e4_verified.jpg" alt="Laptop showing MOVE VERIFIED e2 to e4" width="1024" height="576" loading="lazy"></div><figcaption>14 Nov: e2→e4 verified, moved by hand</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/03_tagged_cubes.jpg" alt="Tagged cubes on the board" width="768" height="1024" loading="lazy"></div><figcaption>32 tagged cubes</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/04_camera_only_chess_a.jpg" alt="Camera-only chess overlay on the laptop" width="1024" height="768" loading="lazy"></div><figcaption>14 Nov: camera-only chess</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/05_camera_only_chess_b.jpg" alt="Camera-only chess with the Stockfish reply on screen" width="1024" height="768" loading="lazy"></div><figcaption>14 Nov: Stockfish replies</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/06_lab_dual_dobot_cubes.jpg" alt="Lab table with coloured cubes and a Dobot" width="1024" height="768" loading="lazy"></div><figcaption>Colour-coded cube set, two arms</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/07_dual_pick_cubes.jpg" alt="Both Dobots picking tagged cubes" width="1024" height="576" loading="lazy"></div><figcaption>Both arms picking</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/08_so101_real_pieces.jpg" alt="LeRobot SO-101 arms over a chessboard with real pieces" width="1600" height="900" loading="lazy"></div><figcaption>LeRobot SO-101, real pieces</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/09_checkmate_lab.jpg" alt="Laptop showing game over, checkmate" width="1600" height="900" loading="lazy"></div><figcaption>29 Nov: checkmate, 1-0</figcaption></figure>
+      <figure class="slide"><div class="frame"><img src="media/photos/10_booth.jpg" alt="Two Dobots at the conference booth" width="1280" height="720" loading="lazy"></div><figcaption>ROSCon India 2026 booth</figcaption></figure>
+    </div>
+    <div class="gnav"><button class="btn" type="button" data-g="-1" aria-label="Previous photo">Previous</button><span class="gcount" aria-live="polite">1 / 10</span><button class="btn" type="button" data-g="1" aria-label="Next photo">Next</button></div>
   </div>
-  <figcaption><b>Figure 7.</b><b>The build in photos, in order.</b> With tags on the cubes (c to g) the camera knew every piece's identity directly; the reach problem was the same.</figcaption>
+  <figcaption><b>Figure 7.</b><b>The build in photos, in order.</b> With tags on the cubes the camera knew every piece's identity directly; the reach problem was the same.</figcaption>
 </figure>
 
 <h2 id="perception"><span class="n">4</span>Camera-only perception</h2>
@@ -315,7 +317,7 @@
     </tbody>
   </table></div>
 </figure>
-<p>The 282-board figure (99.3 % of boards, 99.98 % of squares) includes boards the model was trained on, so the honest held-out number is the first row: 1 wrong square in 512. Replaying 75 recorded moves under changed light shows where the new model gained:</p>
+<p>The 282-board figure (99.3 % of boards, 99.98 % of squares) includes boards the model was trained on, so the held-out number is the first row: 1 wrong square in 512. Replaying 75 recorded moves under changed light shows where the new model gained:</p>
 
 <figure>
   <div class="legend" aria-hidden="true">
@@ -418,7 +420,7 @@
 ]}</script>
 
 <h3><span class="n">5.3</span>Remembering what worked</h3>
-<p>Successful offsets are remembered. Each arm keeps its last 40 successful picks with the offset that worked, and when the camera has no trusted cup reading, the next pick within 80 mm starts from the median of those offsets. The store resets whenever the arm is recalibrated.<sup class="c"><a href="#r7">7</a></sup> On the evening of 29 November, after an incomplete camera sweep, c1, d4 and f4 all needed the same ~4 mm sideways retry: the calibration was off, not one square.<sup class="c"><a href="#r2">2</a></sup> <strong>Caveat:</strong> pick learning was unit-tested but, as of 30 November, not yet watched in a live game.</p>
+<p>Successful offsets are remembered. Each arm keeps its last 40 successful picks with the offset that worked, and when the camera has no trusted cup reading, the next pick within 80 mm starts from the median of those offsets. The store resets whenever the arm is recalibrated.<sup class="c"><a href="#r7">7</a></sup> On the evening of 29 November, after an incomplete camera sweep, c1, d4 and f4 all needed the same ~4 mm sideways retry: the calibration was off, not one square.<sup class="c"><a href="#r2">2</a></sup> Pick learning was unit-tested but, as of 30 November, not yet watched in a live game.</p>
 
 <h3><span class="n">5.4</span>When a Dobot restarts mid-game</h3>
 <p>At 17:13 on 29 November COM6 restarted in the middle of a game. At 17:37 both Dobots disappeared from USB.<sup class="c"><a href="#r2">2</a></sup> A restart moves the Dobot's J1 zero by several degrees, 13.6° and 8.8° that evening, and the arm then aims at the wrong square with alarm 73 latched. Now, before every robot move, the game checks the alarms and that the arm stands at its park pose. If either is off, it clears the alarm and recalibrates by camera, searching ±90° for the new J1 zero; other power cycles moved it by −10° on 21 November, +33° on 23 November and about −57° on 30 November.<sup class="c"><a href="#r7">7</a></sup> That takes about 30 s, and the game continues. The fix for the cause was tape.</p>
@@ -541,7 +543,7 @@
   <li id="r22"><code>software/chess_robot/tools/so101_teleop_record.py</code> and <code>so101_run_policy.py</code>: teleop episodes and the policy runner.</li>
   <li id="r23">Commits <code>109270c</code> (24 Nov) and <code>2c7f7c7</code> (26 Nov): SO-101 real-arm play, grasp search, recording, servo gains, policy runner.</li>
 </ol>
-<p class="note"><strong>Not from the repository.</strong> About 165 SO-101 teleop episodes: my own count. The SO-101 clip in Figure 12: a phone video, not logged by the robot. The date of ROSCon India 2026 and the booth footage: phone videos and photos, not logged by the robot. Phase timings of the capture in Figures 4 and 5: read off the phone video by hand, ±0.2 s.</p>
+<p class="note"><strong>Sources outside the repository.</strong> The count of about 165 SO-101 teleop episodes is my own; the episodes are not in the repo. The SO-101 clip in Figure 12, the booth footage and the date of ROSCon India 2026 come from phone videos and photos, not from robot logs. Phase timings of the capture in Figures 4 and 5: read off the phone video by hand, ±0.2 s.</p>
 <p class="note">The figures, the video edit and this page come from the scripts in <code>tools/</code>. Fonts: Newsreader, Inter and JetBrains Mono, all under the SIL Open Font License.</p>
 </main>
 </div>

@@ -336,6 +336,36 @@
     update();
   }
 
+  function initGallery(el) {
+    var track = el.querySelector(".slides"), count = el.querySelector(".gcount");
+    var n = track.children.length, cur = 0, timer = null;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function go(i) {
+      cur = (i + n) % n;
+      track.scrollTo({ left: cur * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+      count.textContent = (cur + 1) + " / " + n;
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } el.dataset.done = "1"; }
+    el.querySelectorAll("[data-g]").forEach(function (b) {
+      b.addEventListener("click", function () { stop(); go(cur + Number(b.getAttribute("data-g"))); });
+    });
+    track.addEventListener("scroll", function () {
+      var i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== cur && i >= 0 && i < n) { cur = i; count.textContent = (cur + 1) + " / " + n; }
+    });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { stop(); go(cur + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { stop(); go(cur - 1); e.preventDefault(); }
+    });
+    ["pointerdown", "focusin", "mouseenter"].forEach(function (ev) { el.addEventListener(ev, stop); });
+    if (!reduce && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting && !timer && !el.dataset.done) timer = setInterval(function () { go(cur + 1); }, 5000);
+        if (!es[0].isIntersecting && timer) { clearInterval(timer); timer = null; }
+      }, { threshold: 0.6 }).observe(el);
+    }
+  }
+
   document.querySelectorAll("figure[data-video]").forEach(initVideo);
   document.querySelectorAll(".wipe").forEach(initWipe);
   document.querySelectorAll(".seg[data-target]").forEach(initFormat);
@@ -343,5 +373,6 @@
   document.querySelectorAll(".chart.dumbbell").forEach(initDumbbell);
   document.querySelectorAll(".plan").forEach(initPlan);
   document.querySelectorAll(".tries").forEach(initTries);
+  document.querySelectorAll("[data-gallery]").forEach(initGallery);
   initToc();
 })();

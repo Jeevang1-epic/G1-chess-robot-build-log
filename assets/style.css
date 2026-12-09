@@ -197,11 +197,6 @@ pre .cm { color: var(--muted); }
 .stepper .ln.done { border-top-style: solid; border-color: var(--ink); }
 .tries .ctrl { margin-top: 6px; }
 
-.photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 24px 0 8px; }
-.photos figure { margin: 0; }
-.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; background: var(--wash); }
-.photos figcaption { margin-top: 6px; font-size: 12.5px; line-height: 1.4; }
-.photos figcaption b { font-variant-numeric: tabular-nums; }
 
 .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.45; padding: 8px 10px; border-radius: 4px; max-width: 300px; opacity: 0; transition: opacity 0.08s; }
 .tip.on { opacity: 1; }
@@ -241,9 +236,18 @@ pre .cm { color: var(--muted); }
   .stat .v { font-size: 25px; }
   .two, .tries { grid-template-columns: 1fr; }
   .two.e5 { grid-template-columns: 1fr 1fr; }
-  .photos { grid-template-columns: repeat(2, 1fr); }
   .top .r .wide-only { display: none; }
   .tries .what { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .toc, .toc-m, .vbtn, .vbar, .seg, .stepper, .btn { display: none !important; } .layout { display: block; } }
+
+.gallery { margin: 24px 0 8px; }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 3px; background: var(--wash); }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.slide .frame { height: min(62vh, 560px); display: grid; place-items: center; background: var(--wash); }
+.slide img { max-width: 100%; max-height: min(62vh, 560px); width: auto; height: auto; object-fit: contain; display: block; }
+.slide figcaption { margin: 0; padding: 10px 14px 12px; font-size: 14px; background: #fff; border-bottom: 1px solid var(--rule); max-width: none; }
+.gnav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.gcount { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
